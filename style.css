@@ -1,0 +1,271 @@
+* { box-sizing: border-box; }
+:root {
+  --ink: #1a1a1a;
+  --muted: #6e7681;
+  --line: #d0d7de;
+  --bg: #fafbfc;
+  --card: #ffffff;
+  --accent: #1f6feb;
+  --ok: #1a7f37;
+  --bad: #cf222e;
+}
+body {
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+#app {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+#topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#topbar.hidden { display: none; }
+#progress {
+  flex: 1;
+  height: 6px;
+  background: #eaeef2;
+  border-radius: 4px;
+  overflow: hidden;
+}
+#progress-fill {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width 0.25s ease;
+}
+#timer {
+  font: 600 14px/1 'SF Mono', Menlo, Consolas, monospace;
+  color: var(--muted);
+  min-width: 50px;
+  text-align: right;
+}
+#timer.warn { color: var(--bad); }
+
+.screen {
+  display: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 28px 28px 24px;
+}
+.screen.active { display: block; }
+
+h1 { font-size: 26px; margin: 0 0 8px; }
+h2 { font-size: 20px; margin: 0 0 8px; }
+h3 { font-size: 16px; margin: 20px 0 8px; color: var(--muted); }
+.lead { color: #424a53; margin: 4px 0 18px; }
+.note { color: var(--muted); font-size: 13px; }
+.phases { margin: 18px 0 22px; padding-left: 20px; }
+.phases li { margin: 10px 0; }
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-weight: 600;
+  margin-right: 8px;
+  margin-top: 8px;
+}
+button.primary { background: var(--accent); color: #fff; }
+button.primary:hover { background: #1158c7; }
+button.secondary { background: #f6f8fa; color: var(--ink); border: 1px solid var(--line); }
+button.secondary:hover { background: #eaeef2; }
+
+input, textarea, select {
+  font: inherit;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fff;
+  width: 100%;
+  margin-top: 4px;
+}
+input:focus, textarea:focus, select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  border-color: var(--accent);
+}
+#candidate-name { max-width: 320px; margin-top: 12px; }
+
+/* ===== Test 1: 找不同 ===== */
+.diff-board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+.diff-col {
+  background: #f6f8fa;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.diff-col h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.diff-row {
+  padding: 8px 10px;
+  margin: 2px 0;
+  border-radius: 5px;
+  cursor: pointer;
+  font: 14px/1.5 'SF Mono', Menlo, Consolas, monospace;
+  border: 1px solid transparent;
+}
+.diff-row:hover { background: #ddf4ff; border-color: #1f6feb33; }
+.diff-row.correct { background: #dafbe1; border-color: var(--ok); }
+.diff-row.wrong { background: #ffebe9; border-color: var(--bad); }
+.diff-row.disabled { pointer-events: none; opacity: 0.85; }
+.feedback {
+  text-align: center;
+  font-weight: 600;
+  margin-top: 14px;
+  min-height: 22px;
+}
+.feedback.ok { color: var(--ok); }
+.feedback.bad { color: var(--bad); }
+
+/* ===== Test 2: 表单 ===== */
+.instructions {
+  background: #fff8c5;
+  border: 1px solid #d4a72c;
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin: 8px 0 18px;
+  font-size: 14px;
+}
+.instructions ol { margin: 8px 0 0; padding-left: 22px; }
+.instructions li { margin: 4px 0; }
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.form-grid label { display: block; font-size: 13px; color: var(--muted); }
+.form-grid label.full { grid-column: 1 / -1; }
+.checkboxes {
+  display: flex;
+  gap: 14px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.checkboxes label {
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.checkboxes input { width: auto; margin: 0 4px 0 0; }
+code {
+  background: #eaeef2;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 13px;
+}
+
+/* ===== Test 3: 数据校对 ===== */
+.table-wrap {
+  overflow-x: auto;
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.t3-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 13px/1.4 'SF Mono', Menlo, Consolas, monospace;
+}
+.t3-table th, .t3-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  user-select: none;
+}
+.t3-table th {
+  background: #f6f8fa;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: default;
+}
+.t3-table tbody tr:hover td { background: #f6f8fa; }
+.t3-table td.marked {
+  background: #ffebe9 !important;
+  outline: 2px solid var(--bad);
+  outline-offset: -2px;
+  position: relative;
+}
+
+/* ===== 结果 ===== */
+#result-summary {
+  background: #f6f8fa;
+  border-radius: 8px;
+  padding: 18px;
+  margin: 8px 0 18px;
+  font-size: 14px;
+}
+#result-summary .big {
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  margin-right: 14px;
+}
+#result-summary .label {
+  font-size: 14px;
+  color: var(--muted);
+}
+.metric-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 6px 0;
+  font-size: 14px;
+}
+.metric-row .bar {
+  flex: 1;
+  height: 8px;
+  background: #eaeef2;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.metric-row .bar > div {
+  height: 100%;
+  background: var(--accent);
+}
+.metric-row .score {
+  font: 600 14px/1 'SF Mono', Menlo, Consolas, monospace;
+  min-width: 60px;
+  text-align: right;
+}
+#result-profile {
+  border-left: 4px solid var(--accent);
+  padding: 12px 16px;
+  background: #f6f8fa;
+  font-size: 14px;
+  margin: 8px 0 18px;
+}
+#result-profile b { color: var(--accent); }
+
+@media (max-width: 640px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .diff-board { grid-template-columns: 1fr; }
+  #app { padding: 16px 12px 40px; }
+}

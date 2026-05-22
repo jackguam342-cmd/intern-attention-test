@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>细心度测试 · 4 分钟</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- 进度条 + 计时器 -->
+  <div id="topbar" class="hidden">
+    <div id="progress"><div id="progress-fill"></div></div>
+    <div id="timer">--:--</div>
+  </div>
+
+  <!-- 0. 开始页 -->
+  <section id="intro" class="screen active">
+    <h1>细心度测试</h1>
+    <p class="lead">3 个环节,共约 <b>4 分钟</b>,中途不能回看。请在安静环境下完成。</p>
+    <ol class="phases">
+      <li><b>环节 1 · 找不同</b> — 4 轮 × 15 秒,两段内容并列,找出唯一改动</li>
+      <li><b>环节 2 · 指令陷阱</b> — 75 秒填一张表单,严格按指令执行</li>
+      <li><b>环节 3 · 数据校对</b> — 90 秒在一张订单表中标出所有错误</li>
+    </ol>
+    <p class="note">系统会同时记录正确率、误报率与反应时间。请勿借助任何工具。</p>
+    <button class="primary" onclick="startTest()">开始测试</button>
+    <input id="candidate-name" placeholder="(可选)候选人姓名,会显示在结果页">
+  </section>
+
+  <!-- 1. Test 1: 找不同 -->
+  <section id="t1" class="screen">
+    <h2 id="t1-title">环节 1 · 找不同</h2>
+    <p class="lead">点击左右两栏中你认为<b>不同</b>的那一行。</p>
+    <div id="t1-board" class="diff-board"></div>
+    <p id="t1-feedback" class="feedback"></p>
+  </section>
+
+  <!-- 1.5 过渡 -->
+  <section id="bridge1" class="screen">
+    <h2>环节 1 完成</h2>
+    <p class="lead">下一环节:<b>指令陷阱</b> — 75 秒填表单,所有指令都要严格遵守。</p>
+    <p class="note">建议:先把指令完整读一遍再动手。</p>
+    <button class="primary" onclick="startT2()">进入环节 2</button>
+  </section>
+
+  <!-- 2. Test 2: 指令陷阱 -->
+  <section id="t2" class="screen">
+    <h2>环节 2 · 指令陷阱</h2>
+    <div class="instructions">
+      <b>请严格按以下指令填写表单</b>(每条都会被打分):
+      <ol id="t2-instructions">
+        <li>除"备注"外,所有字段必须填写</li>
+        <li>"全名"使用<b>全小写</b>,不要大写字母</li>
+        <li>"邮箱"格式必须为 <code>firstname.lastname@example.com</code></li>
+        <li>"手机号"必须以 <code>+</code> 开头加国家区号</li>
+        <li>"出生日期"格式 <code>YYYY-MM-DD</code>(如 2002-03-15)</li>
+        <li>"部门"下拉框选择 <b>运营</b></li>
+        <li>"技能"中,<b>仅当工龄 ≥ 2 时</b>才勾选 AI Tools</li>
+        <li><b>"备注"必须留空</b></li>
+      </ol>
+    </div>
+    <form id="t2-form" class="form-grid" onsubmit="submitT2(event)">
+      <label>全名 <input name="name" autocomplete="off"></label>
+      <label>邮箱 <input name="email" autocomplete="off"></label>
+      <label>手机号 <input name="phone" autocomplete="off"></label>
+      <label>出生日期 <input name="dob" autocomplete="off" placeholder="YYYY-MM-DD"></label>
+      <label>部门
+        <select name="dept">
+          <option value="">--请选择--</option>
+          <option>市场</option>
+          <option>销售</option>
+          <option>运营</option>
+          <option>研发</option>
+          <option>财务</option>
+        </select>
+      </label>
+      <label>工龄(年)<input name="years" type="number" min="0" autocomplete="off"></label>
+      <label class="full">技能
+        <div class="checkboxes">
+          <label><input type="checkbox" name="skill" value="Excel"> Excel</label>
+          <label><input type="checkbox" name="skill" value="AI Tools"> AI Tools</label>
+          <label><input type="checkbox" name="skill" value="Python"> Python</label>
+          <label><input type="checkbox" name="skill" value="Figma"> Figma</label>
+        </div>
+      </label>
+      <label class="full">备注 <textarea name="notes" rows="2"></textarea></label>
+      <button type="submit" class="primary full">提交</button>
+    </form>
+  </section>
+
+  <!-- 2.5 过渡 -->
+  <section id="bridge2" class="screen">
+    <h2>环节 2 完成</h2>
+    <p class="lead">最后一环:<b>数据校对</b> — 90 秒,从订单表中找出所有错误并点击标记。</p>
+    <p class="note">错误类型可能包括:错别字、邮箱格式、日期格式不一致、ID 重复、金额格式错、字段缺失。</p>
+    <button class="primary" onclick="startT3()">进入环节 3</button>
+  </section>
+
+  <!-- 3. Test 3: 数据校对 -->
+  <section id="t3" class="screen">
+    <h2>环节 3 · 数据校对</h2>
+    <p class="lead">点击任何你认为有<b>错误</b>的单元格(可点击多个,再点取消)。完成后提交。</p>
+    <div id="t3-wrap" class="table-wrap"></div>
+    <p id="t3-counter" class="note">已标记: <b>0</b> 个</p>
+    <button class="primary" onclick="submitT3()">提交标记</button>
+  </section>
+
+  <!-- 4. 结果 -->
+  <section id="result" class="screen">
+    <h2>测试结果</h2>
+    <div id="result-summary"></div>
+  </section>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>
