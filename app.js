@@ -30,6 +30,18 @@ const T1_ROUNDS = [
     right: ['✓ Auto-save every 30 seconds', '✓ Multi-user collaboration', '✓ Version history (last 30 days)', '✓ Export to PDF, DOCX, XLSX', '✓ Single sign-on (Google, GitHub)', '✓ 24/7 customer support'],
     diffIndex: 3,
   },
+  {
+    title: '物流追踪',
+    left:  ['Carrier: FedEx Express', 'Tracking: 7849-2031-5567', 'Status: In transit', 'Origin: Shenzhen, CN', 'Destination: Los Angeles, US', 'ETA: 2026-05-28'],
+    right: ['Carrier: FedEx Express', 'Tracking: 7849-2031-5576', 'Status: In transit', 'Origin: Shenzhen, CN', 'Destination: Los Angeles, US', 'ETA: 2026-05-28'],
+    diffIndex: 1,
+  },
+  {
+    title: '权限设置',
+    left:  ['Role: Editor',  'Read: Yes', 'Write: Yes', 'Delete: No', 'Share: Yes', 'Export: Yes'],
+    right: ['Role: Editor',  'Read: Yes', 'Write: Yes', 'Delete: No', 'Share: No',  'Export: Yes'],
+    diffIndex: 4,
+  },
 ];
 
 // T3 订单表 — 12 行,埋 6 个错(rowIndex 从 0 开始,对应 dataRows)
@@ -65,10 +77,19 @@ const state = {
   t2: null,
   t3: { marked: new Set(), startMs: 0, endMs: 0 },
   candidateName: '',
+  tabSwitches: 0,
+  tracking: false,
 };
 
 let timerId = null;
 let roundStartMs = 0;
+
+// 切出标签/最小化窗口监控:仅在测试进行中计数
+document.addEventListener('visibilitychange', () => {
+  if (state.tracking && document.visibilityState === 'hidden') {
+    state.tabSwitches++;
+  }
+});
 
 // ---------- 工具 ----------
 function show(id) {
@@ -106,6 +127,7 @@ function stopTimer() { clearInterval(timerId); }
 function startTest() {
   state.candidateName = document.getElementById('candidate-name').value.trim();
   state.startTime = Date.now();
+  state.tracking = true;
   document.getElementById('topbar').classList.remove('hidden');
   startT1();
 }
@@ -290,23 +312,27 @@ function submitT3() {
 
 // ---------- 结果计算 ----------
 function calcScores() {
-  // T1: 每轮 25 分 = 答对(15) + 速度(10,15 秒内线性)
-  let t1 = 0;
+  // T1: 每轮 25 分(答对 15 + 速度 10),最后缩放到 100 分制
+  let t1Raw = 0;
   for (const r of state.t1.results) {
     if (r.correct) {
-      t1 += 15;
+      t1Raw += 15;
       const speedFactor = Math.max(0, 1 - r.ms / 15000);
-      t1 += Math.round(10 * speedFactor);
+      t1Raw += Math.round(10 * speedFactor);
     }
   }
+  const t1 = Math.round(t1Raw / (T1_ROUNDS.length * 25) * 100);
   // T2: 8 项,每项 12.5 分(满分 100)
   const passes = state.t2.checks.filter(c => c.pass).length;
   const t2 = Math.round((passes / state.t2.checks.length) * 100);
   // T3: F1 × 100
   const t3 = Math.round(state.t3.metrics.f1 * 100);
   // 加权: T1 25% · T2 40% · T3 35%
-  const total = Math.round(t1 * 0.25 + t2 * 0.40 + t3 * 0.35);
-  return { t1, t2, t3, total };
+  const base = Math.round(t1 * 0.25 + t2 * 0.40 + t3 * 0.35);
+  // 切出标签扣分:每次 -15,最多扣 30
+  const penalty = Math.min(state.tabSwitches * 15, 30);
+  const total = Math.max(0, base - penalty);
+  return { t1, t2, t3, base, penalty, total };
 }
 function makeProfile(scores) {
   const { t1, t2, t3 } = scores;
@@ -319,6 +345,7 @@ function makeProfile(scores) {
 }
 function renderResult() {
   show('result');
+  state.tracking = false;
   const s = calcScores();
 
   const candidate = state.candidateName ? `<div style="margin-bottom:8px"><b>候选人:</b> ${escapeHtml(state.candidateName)}</div>` : '';
